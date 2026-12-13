@@ -1,0 +1,667 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090a0d">
+  <meta name="description" content="WORLD STAGE — международное онлайн-шоу на выживание для талантливых исполнителей со всего мира.">
+  <title>WORLD STAGE — международное онлайн-шоу</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #090a0d;
+      --panel: #111318;
+      --panel-2: #17191f;
+      --line: rgba(215, 220, 230, .15);
+      --silver: #e4e7ed;
+      --muted: #a4a8b2;
+      --accent: #c3c9d4;
+      --glow: rgba(222, 231, 245, .3);
+      --max: 1240px;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background:
+        radial-gradient(ellipse at 75% -15%, rgba(162, 174, 197, .13), transparent 38rem),
+        var(--bg);
+      color: var(--silver);
+      font-family: Inter, "Segoe UI", Arial, sans-serif;
+      line-height: 1.65;
+    }
+    a { color: inherit; }
+    button { font: inherit; }
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      border-bottom: 1px solid var(--line);
+      background: rgba(9, 10, 13, .9);
+      backdrop-filter: blur(18px);
+    }
+    .header-inner {
+      min-height: 76px;
+      max-width: var(--max);
+      padding: 0 28px;
+      margin: auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+    .brand {
+      text-decoration: none;
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: .22em;
+      white-space: nowrap;
+    }
+    .brand span { color: #858b97; font-weight: 400; }
+    .nav {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 3px 15px;
+    }
+    .nav a {
+      color: #b6bac3;
+      font-size: 11px;
+      letter-spacing: .045em;
+      text-decoration: none;
+      transition: color .2s ease;
+      white-space: nowrap;
+    }
+    .nav a:hover, .nav a[aria-current="page"] { color: #fff; }
+    .menu-toggle {
+      display: none;
+      color: var(--silver);
+      border: 1px solid var(--line);
+      background: transparent;
+      border-radius: 6px;
+      padding: 8px 11px;
+      cursor: pointer;
+    }
+    main { min-height: calc(100vh - 150px); }
+    .page {
+      display: none;
+      max-width: var(--max);
+      min-height: 68vh;
+      margin: 0 auto;
+      padding: 75px 28px 90px;
+      opacity: 0;
+      transform: translateY(12px);
+    }
+    .page.active { display: block; }
+    .page.entering { animation: page-in .45s ease forwards; }
+    @keyframes page-in { to { opacity: 1; transform: translateY(0); } }
+    .hero {
+      min-height: calc(100vh - 76px);
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(280px, .95fr);
+      align-items: center;
+      gap: 56px;
+      padding-top: 40px;
+      padding-bottom: 70px;
+    }
+    .eyebrow {
+      color: #aeb4c0;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .28em;
+      text-transform: uppercase;
+    }
+    h1, h2, h3, p { margin-top: 0; }
+    h1 {
+      margin: 18px 0 16px;
+      font-size: clamp(48px, 8vw, 104px);
+      line-height: .96;
+      letter-spacing: .055em;
+      font-weight: 750;
+    }
+    .hero-title-sub {
+      max-width: 700px;
+      font-size: clamp(18px, 2.4vw, 27px);
+      line-height: 1.35;
+      letter-spacing: .07em;
+      font-weight: 650;
+    }
+    .lead { color: #c1c4cc; font-size: 17px; max-width: 720px; }
+    .hero-copy { color: var(--muted); max-width: 620px; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
+    .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 46px;
+      padding: 11px 18px;
+      border: 1px solid rgba(228, 231, 237, .42);
+      border-radius: 3px;
+      color: #0a0b0e;
+      background: var(--silver);
+      font-size: 11px;
+      letter-spacing: .12em;
+      font-weight: 800;
+      text-decoration: none;
+      transition: background .2s, color .2s, transform .2s;
+      cursor: pointer;
+    }
+    .button:hover { background: white; transform: translateY(-2px); }
+    .button.secondary { color: var(--silver); background: transparent; }
+    .button.secondary:hover { color: #090a0d; background: var(--silver); }
+    .button.large { min-height: 60px; padding: 16px 27px; font-size: 13px; }
+    .stage-visual {
+      position: relative;
+      min-height: 420px;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      background: linear-gradient(145deg, rgba(255,255,255,.035), transparent 55%);
+    }
+    .stage-visual::before, .stage-visual::after {
+      content: "";
+      position: absolute;
+      width: 310px;
+      height: 310px;
+      border: 1px solid rgba(219, 225, 237, .12);
+      border-radius: 50%;
+    }
+    .stage-visual::after { width: 220px; height: 220px; }
+    .dots {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: repeat(6, 12px);
+      gap: 17px;
+      padding: 24px;
+    }
+    .dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: #e5e9f1;
+      box-shadow: 0 0 15px var(--glow);
+      animation: fade-out .9s ease forwards;
+      animation-delay: calc(var(--i) * 55ms + 900ms);
+    }
+    .dot:nth-child(-n+5) { animation: survivor .7s ease forwards; animation-delay: 900ms; }
+    @keyframes fade-out { to { opacity: .13; transform: scale(.7); box-shadow: none; } }
+    @keyframes survivor { to { opacity: 1; transform: scale(1.35); box-shadow: 0 0 24px rgba(238,243,255,.85); } }
+    .visual-caption {
+      position: absolute;
+      bottom: 23px;
+      color: #9399a5;
+      font-size: 10px;
+      letter-spacing: .2em;
+    }
+    .page-heading { margin-bottom: 35px; }
+    .page-heading h2 {
+      max-width: 850px;
+      margin: 10px 0 12px;
+      font-size: clamp(34px, 5vw, 58px);
+      line-height: 1.08;
+      letter-spacing: .035em;
+    }
+    .page-heading p { max-width: 760px; color: var(--muted); }
+    .section-label {
+      color: #9da4b1;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: .24em;
+      text-transform: uppercase;
+    }
+    .grid { display: grid; gap: 14px; }
+    .grid.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .card {
+      border: 1px solid var(--line);
+      background: linear-gradient(145deg, rgba(255,255,255,.035), rgba(255,255,255,.012));
+      padding: 23px;
+    }
+    .card h3 { margin: 0 0 10px; font-size: 17px; letter-spacing: .035em; }
+    .card p, .card li { color: var(--muted); font-size: 14px; }
+    .card p:last-child { margin-bottom: 0; }
+    .card ul { margin: 0; padding-left: 18px; }
+    .stat {
+      color: #f0f2f6;
+      font-size: 36px;
+      line-height: 1;
+      margin-bottom: 12px;
+      letter-spacing: .04em;
+    }
+    .stat small { display: block; color: #a5aab4; font-size: 10px; letter-spacing: .17em; margin-top: 10px; }
+    .feature-strip { margin: 26px 0; }
+    .feature { min-height: 150px; }
+    .feature-number { color: #79808d; font-size: 11px; letter-spacing: .2em; }
+    .return-home { margin-top: 45px; }
+    .timeline {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 8px;
+      margin: 30px 0 18px;
+    }
+    .stage-button {
+      min-height: 88px;
+      padding: 15px;
+      text-align: left;
+      border: 1px solid var(--line);
+      background: var(--panel);
+      color: var(--muted);
+      cursor: pointer;
+      transition: .2s;
+    }
+    .stage-button:hover, .stage-button.selected { color: #fff; border-color: #b9c0cc; background: #20232a; }
+    .stage-button b { display: block; color: inherit; font-size: 11px; letter-spacing: .1em; }
+    .stage-button span { display: block; margin-top: 8px; font-size: 12px; }
+    .stage-detail { min-height: 205px; }
+    .stage-detail h3 { font-size: 23px; }
+    .stage-count { color: #e0e4eb; font-size: 13px; letter-spacing: .1em; }
+    .mission-list { display: grid; gap: 14px; }
+    .mission-card { display: grid; grid-template-columns: 90px 1fr; gap: 20px; }
+    .mission-index { color: #7d8490; font-size: 12px; letter-spacing: .18em; }
+    .steps { counter-reset: step; display: grid; gap: 10px; padding: 0; list-style: none; }
+    .steps li {
+      counter-increment: step;
+      display: grid;
+      grid-template-columns: 38px 1fr;
+      gap: 14px;
+      align-items: start;
+      color: var(--muted);
+      padding: 13px 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .steps li::before {
+      content: "0" counter(step);
+      color: #e2e5eb;
+      font-size: 12px;
+      letter-spacing: .1em;
+    }
+    .callout {
+      border-left: 2px solid #c6ccd6;
+      background: rgba(255,255,255,.035);
+      padding: 20px 24px;
+      margin: 22px 0;
+    }
+    .callout h3 { font-size: 14px; letter-spacing: .1em; }
+    .callout p, .callout li { color: #c0c4cd; font-size: 14px; }
+    .score-table { width: 100%; border-collapse: collapse; margin: 20px 0 36px; }
+    .score-table th, .score-table td { border-bottom: 1px solid var(--line); padding: 13px 15px; text-align: left; }
+    .score-table th { color: #bdc2cc; font-size: 10px; letter-spacing: .14em; }
+    .score-table td { color: #9ea4af; height: 48px; }
+    .profiles { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 12px; }
+    .profile { border: 1px solid var(--line); padding: 17px; background: var(--panel); min-height: 160px; }
+    .profile-top { display: flex; justify-content: space-between; color: #e2e5eb; font-size: 13px; margin-bottom: 12px; }
+    .profile p { margin: 5px 0; color: #969ca7; font-size: 11px; }
+    .profile p span { color: #d0d4dc; }
+    .award-title { font-size: 14px; letter-spacing: .14em; }
+    .contact-card { min-height: 155px; }
+    .contact-card a { color: #e3e7ed; text-decoration-color: #7f8794; text-underline-offset: 4px; }
+    .bot-panel { padding: clamp(25px, 5vw, 54px); border: 1px solid rgba(225,230,240,.3); background: radial-gradient(ellipse at 100% 0, rgba(210,220,239,.12), transparent 55%), #111318; }
+    .bot-panel .button { margin: 9px 0 20px; }
+    .site-footer {
+      border-top: 1px solid var(--line);
+      padding: 24px 28px;
+      color: #7e8490;
+      text-align: center;
+      font-size: 10px;
+      letter-spacing: .13em;
+    }
+    @media (max-width: 980px) {
+      .header-inner { min-height: 68px; }
+      .menu-toggle { display: inline-flex; }
+      .nav {
+        display: none;
+        position: absolute;
+        top: 68px;
+        left: 0;
+        right: 0;
+        padding: 13px 22px 20px;
+        background: rgba(9,10,13,.98);
+        border-bottom: 1px solid var(--line);
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0;
+      }
+      .nav.open { display: grid; }
+      .nav a { padding: 9px 3px; border-bottom: 1px solid rgba(255,255,255,.05); }
+      .hero { gap: 30px; }
+      .timeline { grid-template-columns: repeat(5, minmax(110px, 1fr)); overflow-x: auto; padding-bottom: 7px; }
+    }
+    @media (max-width: 680px) {
+      .header-inner { padding: 0 18px; }
+      .page { padding: 52px 18px 68px; }
+      .hero { display: flex; flex-direction: column; align-items: stretch; min-height: auto; padding-top: 56px; gap: 34px; }
+      .stage-visual { min-height: 300px; }
+      .grid.two, .grid.three { grid-template-columns: 1fr; }
+      .profiles { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 8px; }
+      .profile { padding: 12px; min-height: 150px; }
+      .profile-top { font-size: 11px; }
+      .mission-card { grid-template-columns: 1fr; gap: 4px; }
+      .score-table { font-size: 12px; }
+      .score-table th, .score-table td { padding: 10px 8px; }
+      .return-home { margin-top: 32px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="#home" aria-label="WORLD STAGE — главная">WORLD <span>STAGE</span></a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="main-nav">МЕНЮ</button>
+      <nav class="nav" id="main-nav" aria-label="Основная навигация">
+        <a href="#home">Главная</a>
+        <a href="#about">О проекте</a>
+        <a href="#format">Формат шоу</a>
+        <a href="#stages">Этапы шоу</a>
+        <a href="#missions">Миссии</a>
+        <a href="#languages">Языки</a>
+        <a href="#judging">Оценивание</a>
+        <a href="#rules">Правила</a>
+        <a href="#participants">Участники</a>
+        <a href="#final">Финал</a>
+        <a href="#awards">Награды</a>
+        <a href="#after-debut">После дебюта</a>
+        <a href="#apply">Подать заявку</a>
+        <a href="#contacts">Контакты</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="page hero" id="home" aria-labelledby="home-title">
+      <div>
+        <div class="eyebrow">Международное онлайн-шоу на выживание</div>
+        <h1 id="home-title">WORLD<br>STAGE</h1>
+        <p class="hero-title-sub">30 УЧАСТНИКОВ. 5 МЕСТ. ОДНА МЕЖДУНАРОДНАЯ СЦЕНА.</p>
+        <p class="hero-copy">Международное онлайн-шоу на выживание для талантливых исполнителей со всего мира. Индивидуальные выступления, языковые испытания, командные миссии и профессиональная оценка судей. Из 30 участников пятеро получат официальный дебют в новой международной группе.</p>
+        <div class="hero-actions">
+          <a class="button secondary" href="#about">О ПРОЕКТЕ</a>
+          <a class="button secondary" href="#stages">ЭТАПЫ ШОУ</a>
+          <a class="button" href="#apply">ПОДАТЬ ЗАЯВКУ</a>
+        </div>
+        <a class="button secondary return-home" href="#home">ВЕРНУТЬСЯ НА ГЛАВНУЮ</a>
+      </div>
+      <div class="stage-visual" aria-label="Из 30 участников пять продолжают путь к дебюту">
+        <div class="dots" aria-hidden="true">
+          <span class="dot" style="--i:0"></span><span class="dot" style="--i:1"></span><span class="dot" style="--i:2"></span><span class="dot" style="--i:3"></span><span class="dot" style="--i:4"></span><span class="dot" style="--i:5"></span>
+          <span class="dot" style="--i:6"></span><span class="dot" style="--i:7"></span><span class="dot" style="--i:8"></span><span class="dot" style="--i:9"></span><span class="dot" style="--i:10"></span><span class="dot" style="--i:11"></span>
+          <span class="dot" style="--i:12"></span><span class="dot" style="--i:13"></span><span class="dot" style="--i:14"></span><span class="dot" style="--i:15"></span><span class="dot" style="--i:16"></span><span class="dot" style="--i:17"></span>
+          <span class="dot" style="--i:18"></span><span class="dot" style="--i:19"></span><span class="dot" style="--i:20"></span><span class="dot" style="--i:21"></span><span class="dot" style="--i:22"></span><span class="dot" style="--i:23"></span>
+          <span class="dot" style="--i:24"></span><span class="dot" style="--i:25"></span><span class="dot" style="--i:26"></span><span class="dot" style="--i:27"></span><span class="dot" style="--i:28"></span><span class="dot" style="--i:29"></span>
+        </div>
+        <div class="visual-caption">30 → 5 · ПУТЬ К ДЕБЮТУ</div>
+      </div>
+    </section>
+
+    <section class="page" id="about">
+      <div class="page-heading"><div class="section-label">WORLD STAGE</div><h2>О ПРОЕКТЕ</h2><p>Объединяем музыку, языки и культуры на одной международной онлайн-площадке.</p></div>
+      <div class="grid two">
+        <article class="card"><h3>Идея проекта</h3><p>30 конкурсантов — девушки и парни — борются за 5 мест в дебютной группе. Цель WORLD STAGE — найти пятерых исполнителей, которые представят новую международную группу.</p></article>
+        <article class="card"><h3>Полностью онлайн</h3><p>Участникам не нужно собираться в одном месте. Они записывают аудиокаверы и отправляют их организаторам, а монтажёры проекта создают из записей видеовыступления.</p></article>
+      </div>
+      <div class="grid three feature-strip">
+        <article class="card feature"><div class="feature-number">01 / СОСТАВ</div><h3>Международный</h3><p>Девушки и парни из разных стран проходят путь вместе.</p></article>
+        <article class="card feature"><div class="feature-number">02 / ИСПЫТАНИЯ</div><h3>Музыка и языки</h3><p>Вокальные и рэп-испытания, языковые направления и командные выступления.</p></article>
+        <article class="card feature"><div class="feature-number">03 / ВОЗМОЖНОСТЬ</div><h3>Официальный дебют</h3><p>Судейство и публичные рейтинги сопровождают участников на пути к возможности дебюта.</p></article>
+      </div>
+      <a class="button secondary return-home" href="#home">ВЕРНУТЬСЯ НА ГЛАВНУЮ</a>
+    </section>
+
+    <section class="page" id="format">
+      <div class="page-heading"><div class="section-label">КАК УСТРОЕНО ШОУ</div><h2>ФОРМАТ ШОУ</h2><p>Отправляйте аудиозаписи из любой точки мира — команда проекта подготовит видеоверсию выступления.</p></div>
+      <div class="grid three">
+        <article class="card"><div class="stat">01<small>ТОЛЬКО ОНЛАЙН</small></div><p>Для участия не нужно приезжать на общую площадку.</p></article>
+        <article class="card"><div class="stat">30<small>УЧАСТНИКОВ</small></div><p>Девушки и парни соревнуются в индивидуальных и командных заданиях.</p></article>
+        <article class="card"><div class="stat">05<small>ЭТАПОВ</small></div><p>Пять последовательных этапов ведут участников к финалу.</p></article>
+        <article class="card"><div class="stat">05<small>ДЕБЮТНЫХ МЕСТ</small></div><p>Пять финалистов получат возможность дебютировать в международной группе.</p></article>
+        <article class="card"><div class="stat">01<small>КОЛЛЕГИЯ СУДЕЙ</small></div><p>Профессиональные судьи оценивают каждого конкурсанта.</p></article>
+        <article class="card"><div class="stat">∞<small>МЕЖДУНАРОДНАЯ СЦЕНА</small></div><p>Культурное и языковое разнообразие становится частью музыкальных миссий.</p></article>
+      </div>
+      <div class="callout"><h3>КАК СОЗДАЮТСЯ ВЫСТУПЛЕНИЯ</h3><p>Участники отправляют аудиозаписи с каверами. Монтажёры проекта самостоятельно создают видеовыступления и публикуют их в официальных соцсетях проекта. Судьи оценивают каждого участника индивидуально, в том числе в командных выступлениях.</p></div>
+      <a class="button secondary return-home" href="#home">ВЕРНУТЬСЯ НА ГЛАВНУЮ</a>
+    </section>
+
+    <section class="page" id="stages">
+      <div class="page-heading"><div class="section-label">ПУТЬ К ФИНАЛУ</div><h2>ЭТАПЫ ШОУ</h2><p>Выберите этап, чтобы узнать, какое испытание ждёт конкурсантов и сколько участников продолжают путь.</p></div>
+      <div class="timeline" role="tablist" aria-label="Этапы шоу">
+        <button class="stage-button selected" type="button" role="tab" aria-selected="true" data-stage="0"><b>ЭТАП 01</b><span>Знакомство</span></button>
+        <button class="stage-button" type="button" role="tab" aria-selected="false" data-stage="1"><b>ЭТАП 02</b><span>Развитие</span></button>
+        <button class="stage-button" type="button" role="tab" aria-selected="false" data-stage="2"><b>ЭТАП 03</b><span>Проверка</span></button>
+        <button class="stage-button" type="button" role="tab" aria-selected="false" data-stage="3"><b>ЭТАП 04</b><span>Путь к финалу</span></button>
+        <button class="stage-button" type="button" role="tab" aria-selected="false" data-stage="4"><b>ЭТАП 05</b><span>Финал</span></button>
+      </div>
+      <article class="card stage-detail" id="stage-detail" aria-live="polite">
+        <div class="section-label" id="stage-kicker">ЭТАП 01</div><h3 id="stage-title">Знакомство и первые испытания</h3>
+        <p id="stage-description">Участники представляются и проходят языковую миссию. Это первая возможность показать свои способности и начать путь в проекте.</p>
+        <div class="stage-count" id="stage-count">30 участников → выбывают 4 → остаётся 26</div>
+      </article>
+      <a class="button secondary return-home" href="#home">ВЕРНУТЬСЯ НА ГЛАВНУЮ</a>
+    </section>
+
+    <section class="page" id="missions">
+      <div class="page-heading"><div class="section-label">ЗАДАНИЯ УЧАСТНИКОВ</div><h2>МИССИИ</h2><p>Каждое выступление начинается с аудиозаписи. Визуальную часть и монтаж готовит команда проекта.</p></div>
+      <div class="mission-list">
+        <article class="card mission-card"><div class="mission-index">МИССИЯ 01</div><div><h3>INTRODUCTION &amp; INDIVIDUAL PERFORMANCE</h3><p>Участнику нужно представиться, рассказать о себе и своей стране, описать музыкальные способности и предоставить аудиокавер с вокальным или рэп-исполнением. Записывать видео не нужно, показывать лицо не требуется.</p></div></article>
+        <article class="card mission-card"><div class="mission-index">МИССИЯ 02</div><div><h3>LANGUAGE MISSION</h3><p>Участник записывает аудиокавер в BandLab на выбранном языке и отправляет аудиофайл организаторам. Монтажёры сами готовят визуальную часть. Задача миссии — показать языковые способности, произношение и качество исполнения.</p></div></article>
+        <article class="card mission-card"><div class="mission-index">КОМАНДНЫЕ</div><div><h3>КОМАНДНЫЕ МИССИИ</h3><p>Команды формируются по три человека и выполняют групповые задания. Каждый отдельно записывает свою аудиопартию и отправляет организаторам. Монтажёры объединяют записи в одну композицию и командный видеоролик. Судьи оценивают каждого участника индивидуально.</p></div></article>
+      </div>
+      <div class="grid two feature-strip">
+        <article class="card"><h3>Порядок работы</h3><ol class="steps"><li>Выбрать песню.</li><li>Записать аудиокавер в BandLab.</li><li>Отправить аудиозапись организаторам.</li><li>Монтажёры получают аудиозаписи.</li><li>Монтажёры создают единый видеоролик.</li><li>Выступление публикуется в соцсетях проекта.</li></ol></article>
+        <div class="callout"><h3>КАКИЕ МАТЕРИАЛЫ НУЖНО ПОДГОТОВИТЬ?</h3><ul><li>Аудиокавер, записанный в BandLab: вокал или рэп.</li><li>Аудиокаверы для языковых и командных миссий по требованиям задания.</li></ul><p>Все аудиозаписи передаются организаторам. Итоговые видео создают монтажёры проекта.</p></div>
+      </div>
+      <a class="button secondary return-home" href="#home">ВЕРНУТЬСЯ НА ГЛАВНУЮ</a>
+    </section>
+
+    <section class="page" id="languages">
+      <div class="page-heading"><div class="section-label">ЯЗЫКОВОЕ НАПРАВЛЕНИЕ</div><h2>ЯЗЫКИ</h2><p>Каждый участник выбирает один основной язык в рамках специального соревнования за языковые направления.</p></div>
+      <div class="grid two">
+        <article class="card"><h3>Правила выбора языка</h3><ol class="steps"><li>Участник выбирает один основной язык.</li><li>Основной язык используется в музыкальных миссиях.</li><li>В командных выступлениях можно объединять несколько языков.</li><li>В команде из трёх человек каждый исполняет свою партию на своём языке.</li><li>Сменить основной язык можно только с разрешения судей.</li><li>Для смены языка необходимо пройти специальную миссию.</li></ol></article>
+        <article class="card"><h3>Единые условия</h3><p>Участнику важно владеть выбранным языком достаточно для исполнения. Судьи оценивают владение языком по одинаковым критериям для всех.</p><div class="callout"><p>Акцент сам по себе не снижает баллы. Он не является поводом для автоматического снижения оценки.</p></div></article>
+      </div>
+      <a class="button secondary return-home" href="#home">ВЕРНУТЬСЯ НА ГЛАВНУЮ</a>
+    </section>
+
+    <section class="page" id="judging">
+      <div class="page-heading"><div class="section-label">ПРОЗРАЧНОСТЬ И РАЗВИТИЕ</div><h2>ОЦЕНИВАНИЕ</h2><p>Каждый участник получает индивидуальную оценку, рейтинг и обратную связь.</p></div>
+      <div class="grid two">
+        <article class="card"><h3>Вокал и рэп</h3><p>Качество и техника исполнения, чёткость, контроль голоса или рэп-подачи, выразительность и музыкальность.</p></article>
+        <article class="card"><h3>Язык</h3><p>Произношение, понимание текста, чёткость, владение языком и уверенность. Акцент не является поводом для автоматического снижения оценки.</p></article>
+      </div>
+      <div class="callout"><h3>КАК ФОРМИРУЕТСЯ РЕЙТИНГ</h3><p>Рейтинг складывается из баллов за каждую миссию и мнения судей. Баллы суммируются. Рейтинг каждого участника публикуется; результаты выводятся на экран сразу после объявления. Каждый участник получает индивидуальный отзыв и персональный оценочный лист.</p></div>
+      <h3 class="award-title">ТАБЛИЦА РЕЙТИНГА</h3>
+      <div style="overflow-x:auto"><table class="score-table"><thead><tr><th>МЕСТО</th><th>СЦЕНИЧЕСКОЕ ИМЯ</th><th>БАЛЛЫ</th><th>ОТЗЫВ</th></tr></thead><tbody><tr><td>—</td><td>—</td><td>—</td><td>—</td></tr><tr><td>—</td><td>—</td><td>—</td><td>—</td></tr><tr><td>—</td><td>—</td><td>—</td><td>—</td></tr></tbody></table></div>
+      <article class="card"><h3>Судьи</h3><p>Состав будет объявлен организаторами.</p></article>
+      <a class="button secondary return-home" href="#home">ВЕРНУТЬСЯ НА ГЛАВНУЮ</a>
+    </section>
+
+    <section class="page" id="rules">
+      <div class="page-heading"><div class="section-label">ВАЖНО ДЛЯ УЧАСТНИКОВ</div><h2>ПРАВИЛА</h2><p>Пожалуйста, учитывайте дедлайны и правила конфиденциальности на протяжении всего проекта.</p></div>
+      <div class="grid three">
+        <article class="card"><div class="feature-number">01 / ДЕДЛАЙНЫ</div><h3>Сроки миссий</h3><p>На выполнение миссии отводится 3–5 дней. Дополнительное время не предоставляется. Если аудиозапись не отправлена до дедлайна, за миссию начисляется 0 баллов. Судьи могут принять индивидуальное решение.</p></article>
+        <article class="card"><div class="feature-number">02 / СВЯЗЬ</div><h3>Общение с командой</h3><p>Связь с участниками ведётся в общем чате Telegram или WhatsApp, а также в личных чатах.</p></article>
+        <article class="card"><div class="feature-number">03 / ПРИВАТНОСТЬ</div><h3>Конфиденциальность</h3><p>Публикуется только то, на что участник дал согласие. Сценическое имя участник выбирает самостоятельно. Личные контакты не публикуются.</p></article>
+      </div>
+      <a class="button secondary return-home" href="#home">ВЕРНУТЬСЯ НА ГЛАВНУЮ</a>
+    </section>
+
+    <section class="page" id="participants">
+      <div class="page-heading"><div class="section-label">ЗНАКОМСТВО</div><h2>30 УЧАСТНИКОВ — 30 ИСТОРИЙ</h2><p>Профили будут опубликованы после подтверждения данных и согласия участников на публикацию.</p></div>
+      <div class="profiles" id="profiles"></div>
+      <a class="button secondary return-home" href="#home">ВЕРНУТЬСЯ НА ГЛАВНУЮ</a>
+    </section>
+
+    <section class="page" id="final">
+      <div class="page-heading"><div class="section-label">THE FINAL STAGE</div><h2>ФИНАЛ</h2><p>Десять финалистов встретятся в заключительном этапе проекта.</p></div>
+      <div class="grid two">
+        <article class="card"><h3>Финальные испытания</h3><ul><li>Индивидуальные финальные выступления.</li><li>Рассказ о себе и артистических целях.</li><li>Финальная оценка судей.</li><li>Публикация итогового рейтинга.</li></ul></article>
+        <article class="card"><div class="stat">05<small>ПОБЕДИТЕЛЕЙ</small></div><p>Пять участников получат возможность дебютировать. Название группы останется секретом до финала.</p></article>
+      </div>
+      <a class="button secondary return-home" href="#home">ВЕРНУТЬСЯ НА ГЛАВНУЮ</a>
+    </section>
+
+    <section class="page" id="awards">
+      <div class="page-heading"><div class="section-label">THE DEBUT OPPORTUNITY</div><h2>НАГРАДЫ</h2><p>Главная награда WORLD STAGE — возможность стать частью новой международной группы.</p></div>
+      <div class="grid two">
+        <article class="card"><div class="stat">05<small>МЕСТ В ДЕБЮТНОЙ ГРУППЕ</small></div><p>Главная награда — дебют в группе из пяти человек.</p></article>
+        <article class="card"><h3>Специальные номинации</h3><p class="award-title">BEST VOCAL</p><p class="award-title">BEST RAP</p><p class="award-title">BEST LANGUAGE SKILL</p><p>Возможны другие номинации.</p></article>
+      </div>
+      <div class="callout"><h3>ПОБЕДИТЕЛИ</h3><p>Появятся после финала.</p></div>
+      <a class="button secondary return-home" href="#home">ВЕРНУТЬСЯ НА ГЛАВНУЮ</a>
+    </section>
+
+    <section class="page" id="after-debut">
+      <div class="page-heading"><div class="section-label">СЛЕДУЮЩАЯ ГЛАВА</div><h2>ПОСЛЕ ДЕБЮТА</h2><p>Для пяти победителей участие в шоу станет началом работы в международной группе.</p></div>
+      <div class="grid two">
+        <article class="card"><div class="feature-number">01 / МУЗЫКА</div><h3>Официальная дебютная песня</h3><p>После финала планируется выпуск официальной дебютной песни группы.</p></article>
+        <article class="card"><div class="feature-number">02 / ПЛАТФОРМЫ</div><h3>Социальные сети группы</h3><p>Для группы будут созданы официальные социальные сети.</p></article>
+      </div>
+      <div class="callout"><p>Название группы будет раскрыто только в финале.</p></div>
+      <a class="button secondary return-home" href="#home">ВЕРНУТЬСЯ НА ГЛАВНУЮ</a>
+    </section>
+
+    <section class="page" id="apply">
+      <div class="page-heading"><div class="section-label">СТАНЬ ЧАСТЬЮ WORLD STAGE</div><h2>ЗАЯВКА ЧЕРЕЗ TELEGRAM-БОТА</h2><p>Подача заявок на участие проходит только через официальный Telegram-бот проекта.</p></div>
+      <div class="bot-panel">
+        <div class="grid two">
+          <div><h3>Требования к участникам</h3><ul><li>Владеть выбранным языком достаточно для исполнения.</li><li>Иметь способности в вокале или рэпе.</li></ul></div>
+          <div><h3>Подача заявки</h3><p>Заполните анкету через официального бота. Все заявки принимаются в закрытом режиме и рассматриваются организаторами индивидуально.</p><a class="button large" href="https://t.me/world_stageebot" target="_blank" rel="noopener noreferrer">ПОДАТЬ ЗАЯВКУ ЧЕРЕЗ TELEGRAM</a></div>
+        </div>
+        <p>Для участия в WORLD STAGE необходимо заполнить анкету через официального Telegram-бота проекта. Все заявки принимаются в закрытом режиме и рассматриваются организаторами индивидуально.</p>
+        <div class="callout"><h3>КАКИЕ МАТЕРИАЛЫ НУЖНО ПОДГОТОВИТЬ?</h3><ul><li>Аудиокавер, записанный в BandLab: вокал или рэп.</li><li>Аудиокаверы для языковых и командных миссий по требованиям задания.</li></ul><p>Все аудиозаписи передаются организаторам. Монтажёры проекта сами создают итоговые видео.</p></div>
+      </div>
+      <a class="button secondary return-home" href="#home">ВЕРНУТЬСЯ НА ГЛАВНУЮ</a>
+    </section>
+
+    <section class="page" id="contacts">
+      <div class="page-heading"><div class="section-label">ОФИЦИАЛЬНЫЕ КАНАЛЫ</div><h2>СВЯЗЬ С WORLD STAGE</h2><p>Используйте официальные каналы проекта для связи и новостей.</p></div>
+      <div class="grid three">
+        <article class="card contact-card"><div class="feature-number">TELEGRAM</div><h3>Официальный бот</h3><p id="contact-telegram"></p></article>
+        <article class="card contact-card"><div class="feature-number">TIKTOK</div><h3>TikTok</h3><p id="contact-tiktok"></p></article>
+        <article class="card contact-card"><div class="feature-number">ОРГАНИЗАТОРЫ</div><h3>Контакт организаторов</h3><p id="contact-organizers"></p></article>
+      </div>
+      <a class="button secondary return-home" href="#home">ВЕРНУТЬСЯ НА ГЛАВНУЮ</a>
+    </section>
+  </main>
+  <footer class="site-footer">WORLD STAGE · МЕЖДУНАРОДНОЕ ОНЛАЙН-ШОУ</footer>
+
+  <script>
+    const CONFIG = {
+      telegram: "https://t.me/world_stageebot",
+      tiktok: "",
+      organizers: ""
+    };
+
+    const stageData = [
+      {
+        title: "Знакомство и первые испытания",
+        description: "Участники представляются и проходят языковую миссию. Это первая возможность показать свои способности и начать путь в проекте.",
+        count: "30 участников → выбывают 4 → остаётся 26"
+      },
+      {
+        title: "Развитие и конкуренция",
+        description: "Участников ждут индивидуальные и командные испытания. Судьи оценивают выступления и вклад каждого конкурсанта.",
+        count: "26 участников → выбывают 5 → остаётся 21"
+      },
+      {
+        title: "Проверка способностей",
+        description: "Вокал, рэп и язык становятся главными направлениями испытаний. Участники демонстрируют свой прогресс и универсальность.",
+        count: "21 участник → выбывают 5 → остаётся 16"
+      },
+      {
+        title: "Путь к финалу",
+        description: "На этом этапе важны стабильность и высокий уровень исполнения. По итогам отбора определяются десять финалистов.",
+        count: "16 участников → выбывают 6 → остаётся 10 финалистов"
+      },
+      {
+        title: "ФИНАЛ",
+        description: "Десять финалистов проходят индивидуальные испытания и получают итоговую оценку. Пять победителей получают возможность дебюта.",
+        count: "10 финалистов → 5 победителей получают дебют"
+      }
+    ];
+
+    const pages = Array.from(document.querySelectorAll(".page"));
+    const nav = document.getElementById("main-nav");
+    const menuToggle = document.querySelector(".menu-toggle");
+    let activeId = "";
+
+    function showPage() {
+      const requested = location.hash.slice(1) || "home";
+      const target = document.getElementById(requested);
+      const next = target && target.classList.contains("page") ? requested : "home";
+      pages.forEach(page => {
+        const isCurrent = page.id === next;
+        page.classList.toggle("active", isCurrent);
+        page.classList.remove("entering");
+        if (isCurrent && activeId !== next) {
+          void page.offsetWidth;
+          page.classList.add("entering");
+        }
+      });
+      activeId = next;
+      document.querySelectorAll(".nav a").forEach(link => {
+        if (link.hash === "#" + next) link.setAttribute("aria-current", "page");
+        else link.removeAttribute("aria-current");
+      });
+      nav.classList.remove("open");
+      menuToggle.setAttribute("aria-expanded", "false");
+      if (location.hash && location.hash !== "#" + next) history.replaceState(null, "", "#" + next);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    window.addEventListener("hashchange", showPage);
+    window.addEventListener("DOMContentLoaded", showPage);
+    showPage();
+
+    menuToggle.addEventListener("click", () => {
+      const isOpen = nav.classList.toggle("open");
+      menuToggle.setAttribute("aria-expanded", String(isOpen));
+    });
+
+    document.querySelectorAll(".stage-button").forEach(button => {
+      button.addEventListener("click", () => {
+        const index = Number(button.dataset.stage);
+        const stage = stageData[index];
+        document.querySelectorAll(".stage-button").forEach(tab => {
+          const selected = tab === button;
+          tab.classList.toggle("selected", selected);
+          tab.setAttribute("aria-selected", String(selected));
+        });
+        document.getElementById("stage-kicker").textContent = "ЭТАП 0" + (index + 1);
+        document.getElementById("stage-title").textContent = stage.title;
+        document.getElementById("stage-description").textContent = stage.description;
+        document.getElementById("stage-count").textContent = stage.count;
+      });
+    });
+
+    const profiles = document.getElementById("profiles");
+    for (let i = 1; i <= 30; i++) {
+      const card = document.createElement("article");
+      card.className = "profile";
+      card.innerHTML = '<div class="profile-top"><strong>УЧАСТНИК ' + String(i).padStart(2, "0") + '</strong><span>—</span></div>' +
+        '<p>Сценическое имя: <span>—</span></p><p>Страна: <span>—</span></p><p>Язык: <span>—</span></p>' +
+        '<p>Направление: <span>—</span></p><p>О себе: <span>—</span></p>';
+      profiles.appendChild(card);
+    }
+
+    function setContact(elementId, url) {
+      const element = document.getElementById(elementId);
+      if (!url) {
+        element.textContent = "Ссылка пока не добавлена";
+        return;
+      }
+      const link = document.createElement("a");
+      link.href = url;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.textContent = url;
+      element.appendChild(link);
+    }
+    setContact("contact-telegram", CONFIG.telegram);
+    setContact("contact-tiktok", CONFIG.tiktok);
+    setContact("contact-organizers", CONFIG.organizers);
+  </script>
+</body>
+</html>
